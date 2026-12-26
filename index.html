@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bonbon Papillon</title>
+<meta name="claude:search" content="Un portfolio photo inspiré des écrans de sélection des jeux de combat rétro. Choisissez une catégorie pour voir ses photos.">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--panel:#0a0a0a;--ink:#fff6e5;--hot:#ff7a2f;--cool:#ffd83d;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#010604;color:var(--ink);font:16px/1.5 'VT323',monospace;font-size-adjust:cap-height .9}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(transparent 0 2px,#0002 2px 4px);box-shadow:inset 0 0 80px 10px #0009}
+main{position:relative;max-width:860px;margin:auto;padding:20px 16px 110px}
+h2,button{font-weight:400}
+h2,p,#big,#roster span,#shots button{font-family:'VT323',monospace;font-size-adjust:cap-height .9}
+h2{margin:0 0 8px;color:var(--cool);font-size:1.6rem;text-transform:uppercase;letter-spacing:.05em;text-shadow:3px 3px 0 #000}
+p{margin:0 0 16px;font-size:.6rem;text-align:center}
+[hidden]{display:none!important}
+
+/* Titre et bouton de navigation */
+.top{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:48px}
+.top h1{margin:0;min-width:0;line-height:1;font-family:'Orbitron',sans-serif;font-weight:900;font-size:clamp(.9rem,4.6vw,2.4rem);text-align:center;text-transform:uppercase;color:#fff200;-webkit-text-stroke:2px #000;text-shadow:3px 3px 0 #ff9500,6px 6px 0 #000;filter:drop-shadow(0 0 10px #fff200aa) brightness(1.1)}
+.btn{flex:none;padding:5px 6px;background:#000;color:#fff200;text-shadow:0 0 4px #fff200,0 0 9px #ffb000;border:2px solid #000;box-shadow:0 0 0 1px #000;font:.45rem 'VT323',monospace;font-size-adjust:cap-height .9;text-decoration:none}
+.btn:active{transform:translateY(2px) scale(.9)}
+.btn.press{animation:press .25s ease-out}
+button:focus-visible,#big:focus-visible{outline:3px solid var(--cool);outline-offset:3px}
+.btn:focus-visible{outline:3px solid var(--cool);outline-offset:4px}
+
+/* Tuiles (l'ombre est sur le conteneur, car clip-path couperait une ombre posée sur la tuile) */
+#roster{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:420px;margin:auto;filter:drop-shadow(3px 4px 0 #0f3d31)}
+#roster button{position:relative;width:calc((100% - 8px)/5);aspect-ratio:1;display:flex;align-items:flex-end;justify-content:center;padding:0;border:0;overflow:hidden;background:#5c6066;color:var(--ink);cursor:pointer;box-shadow:inset 0 5px 0 #fff8,inset 0 14px 0 #fff2;clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px)}
+#roster button:focus-visible{outline-offset:-7px}
+#roster button[aria-pressed=true]{z-index:1;transform:scale(1.05);box-shadow:inset 0 0 14px 4px var(--hot);animation:hit .2s steps(2),glow .8s steps(1) .2s infinite}
+#roster button::after{content:"";position:absolute;inset:0;pointer-events:none;background:#cfd3e6;clip-path:polygon(evenodd,0 5px,5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px,3px 6px,3px calc(100% - 6px),6px calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) 6px,calc(100% - 6px) 3px,6px 3px,3px 6px)}
+#roster button[aria-pressed=true]::after{background:#ffd83d;animation:ring .08s steps(1) 4 alternate}
+#roster span{position:absolute;left:0;right:0;bottom:0;width:100%;padding:3px 0 5px;background:#000;font-size:clamp(4.5px,1.25vw,6.5px);line-height:1.25;text-align:center}
+
+/* Fiche et photos */
+#card{margin-top:20px;padding:12px;background:var(--panel);border:6px ridge #cfd3e6;box-shadow:0 0 0 3px #000,8px 8px 0 3px #000}
+#card.pop{animation:pop .12s steps(2)}
+#name{display:none}
+#big{position:relative;z-index:10;aspect-ratio:3/2;display:grid;place-items:center;background:#0000 center/contain no-repeat;font-size:.65rem;text-align:center;line-height:1.8;image-rendering:pixelated;cursor:zoom-in}
+#shots{display:flex;gap:8px;margin-top:8px}
+#shots button{flex:1;aspect-ratio:3/2;border:3px solid transparent;background:#5c6066 center/cover;color:var(--ink);cursor:pointer}
+#shots button[aria-pressed=true]{border-color:var(--cool)}
+#about{background:var(--panel);border:6px ridge #cfd3e6;padding:16px;line-height:2;scroll-margin-top:100vh;animation:pop .12s steps(2)}
+
+/* Grille verte animée et flammes */
+#bg{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#07301f 0,#03140d 40%,#010604 75%)}
+#bg::before{content:"";position:absolute;inset:-32px 0 0 -32px;background:linear-gradient(#3fe0c51f 1px,#0000 1px) 0 0/32px 32px,linear-gradient(90deg,#3fe0c51f 1px,#0000 1px) 0 0/32px 32px;animation:drift 3s linear infinite}
+#fire{position:fixed;z-index:-1;left:0;bottom:-28px;width:100%;height:96px;image-rendering:pixelated;pointer-events:none}
+
+/* Plein écran */
+#full{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000f;color:var(--ink);font-family:'VT323',monospace}
+#full[open] .img{animation:crt .35s ease-out}
+#full .img{position:absolute;inset:60px 12px;background:center/contain no-repeat;display:grid;place-items:center;font-size:1.4rem;text-align:center}
+#full button{position:absolute;width:44px;height:44px;background:#000a;color:#fff200;border:2px solid #cfd3e6;font:1.6rem 'VT323',monospace;cursor:pointer}
+#full .x{top:10px;right:10px}
+#full .prev{left:10px;bottom:10px}
+#full .next{right:10px;bottom:10px}
+#full .n{position:absolute;left:0;right:0;bottom:20px;text-align:center;margin:0;font-size:1.2rem}
+
+/* Survol à la souris (pas sur écran tactile) */
+@media(hover:hover){
+#roster button::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,#0000 35%,#fff2 35% 50%,#0000 50% 55%,#fff1 55% 60%,#0000 60%);transform:translateX(-100%)}
+#roster button[aria-pressed=false]:hover{z-index:1;transform:scale(1.08)}
+#roster button[aria-pressed=false]:hover::after{background:#3fe0c5}
+#roster button[aria-pressed=false]:hover::before{animation:shine .45s steps(8)}
+#shots button[aria-pressed=false]:hover{border-color:#3fe0c5}
+.btn:hover{box-shadow:0 0 0 2px #3fe0c5,0 0 10px 2px #3fe0c588}
+}
+
+/* La grille s'allume autour de la souris */
+@media(hover:hover){
+#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(#3fe0c540 1px,#0000 1px) 0 0/32px 32px,linear-gradient(90deg,#3fe0c540 1px,#0000 1px) 0 0/32px 32px;-webkit-mask-image:radial-gradient(circle 90px at var(--mx,50%) var(--my,50%),#000,#0000);mask-image:radial-gradient(circle 90px at var(--mx,50%) var(--my,50%),#000,#0000);opacity:0;transition:opacity .3s;animation:scroll 3s linear infinite}
+#bg.lit::after{opacity:1}
+}
+
+/* Animations */
+@keyframes hit{0%{transform:scale(.88);filter:brightness(2)}60%{transform:scale(1.14)}100%{transform:scale(1.05)}}
+@keyframes glow{50%{box-shadow:inset 0 0 22px 8px var(--hot);filter:brightness(1.25)}}
+@keyframes ring{50%{background:#fff}}
+@keyframes pop{0%{transform:scale(.97);opacity:.7}100%{transform:scale(1);opacity:1}}
+@keyframes press{35%{transform:translateY(3px) scale(.85);filter:brightness(1.8)}}
+@keyframes shine{to{transform:translateX(100%)}}
+@keyframes scroll{to{background-position:32px 32px}}
+@keyframes drift{to{transform:translate(32px,32px)}}
+@keyframes crt{0%{transform:scale(.6,.01);filter:brightness(4)}45%{transform:scale(1.03,.04);filter:brightness(3)}100%{transform:scale(1);filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+
+/* Ordinateur */
+@media(min-width:700px) and (pointer:fine){
+html,body{min-height:0;height:100%}
+body{font-size:14px}
+main{max-width:540px;padding:12px 16px 56px}
+.top{margin-bottom:22px}
+#card{margin-top:12px;padding:8px}
+h2{font-size:1.2rem;margin-bottom:4px}
+#big{aspect-ratio:auto;height:clamp(110px,calc(100vh - 370px),300px)}
+#shots{justify-content:center}
+#shots button{flex:0 0 72px;height:48px;aspect-ratio:auto}
+#fire{height:72px;bottom:-24px}
+}
+@media(min-width:900px) and (pointer:fine){
+main{max-width:none;display:grid;grid-template-columns:300px 1fr;grid-template-rows:auto 1fr;column-gap:24px;align-items:start;padding:12px 24px 56px}
+#home{display:contents}
+.top{grid-column:1;grid-row:1;justify-content:flex-start;margin:0 0 28px}
+.top h1{font-size:1.7rem;text-align:left}
+#roster{grid-column:1;grid-row:2;width:100%;max-width:220px;margin:0;justify-content:flex-start;gap:6px}
+#roster button{width:calc((100% - 6px)/2)}
+#roster span{font-size:7px}
+#card,#about{grid-column:2;grid-row:1/span 2;width:100%;margin-top:0;justify-self:center}
+#card{max-width:calc((100vh - 210px)*1.5 + 28px)}
+#big{height:auto;aspect-ratio:3/2}
+#shots button{flex:0 0 96px;height:64px}
+}
+@media(max-width:899px),(pointer:coarse){.top h1{flex:none;margin-right:8px;white-space:nowrap;font-size:clamp(.7rem,3.6vw,2.2rem)}}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<main>
+<div class="top"><h1>Bonbon Papillon</h1><a class="btn" id="nav" href="#about">À propos</a></div>
+<section id="about" hidden>
+<h2>À propos</h2>
+<p>Écrivez votre description ici.</p>
+<h2>Contact</h2>
+<p>E-mail : vous@example.com<br>Instagram : @votrepseudo</p>
+</section>
+<div id="home">
+<div id="roster"></div>
+<section id="card" aria-live="polite">
+<h2 id="name"></h2>
+<div id="big" role="button" tabindex="0"></div>
+<div id="shots"></div>
+</section>
+</div>
+</main>
+<script>
+// Mettez les adresses des images dans "photos" ; la première sert de vignette à la tuile.
+const sets=[
+  {name:"Portraits", photos:["photos/portraits-1.jpg","photos/portraits-2.jpg","photos/portraits-3.jpg","photos/portraits-4.jpg"]},
+  {name:"Festivals", photos:["photos/festivals-1.jpg","photos/festivals-2.jpg","photos/festivals-3.jpg","photos/festivals-4.jpg"]},
+  {name:"Concerts", photos:["photos/concerts-1.jpg","photos/concerts-2.jpg","photos/concerts-3.jpg","photos/concerts-4.jpg"]},
+  {name:"Manifestations", photos:["photos/manifs-1.jpg","photos/manifs-2.jpg","photos/manifs-3.jpg","photos/manifs-4.jpg"]},
+  {name:"Perso", photos:["photos/perso-1.jpg","photos/perso-2.jpg","photos/perso-3.jpg","photos/perso-4.jpg"]}
+];
+const $=id=>document.getElementById(id);
+const bg=(el,src)=>{if(src)el.style.backgroundImage=`url("${src}")`};
+function btn(parent,html,on){const b=document.createElement("button");b.innerHTML=html;b.onclick=on;parent.append(b);return b}
+const press=(box,b)=>[...box.children].forEach(x=>x.setAttribute("aria-pressed",x===b));
+function show(s,i){
+  const src=s.photos[i];
+  $("big").style.backgroundImage="";bg($("big"),src);
+  $("big").textContent=src?"":`${s.name} : photo ${i+1} à ajouter`;
+  $("big").dataset.label=`${s.name}, photo ${i+1}`;
+  $("big").setAttribute("aria-label",`Afficher en plein écran : ${s.name}, photo ${i+1}`);
+  press($("shots"),$("shots").children[i]);
+}
+function pick(s,b){
+  press($("roster"),b);
+  const card=$("card");card.classList.remove("pop");void card.offsetWidth;card.classList.add("pop");
+  $("name").textContent=s.name;
+  $("shots").textContent="";
+  s.photos.forEach((src,i)=>{const t=btn($("shots"),src?"":i+1,()=>show(s,i));t.setAttribute("aria-label",`Photo ${i+1}`);bg(t,src)});
+  show(s,0);
+}
+sets.forEach(s=>{const b=btn($("roster"),`<span>${s.name}</span>`,()=>pick(s,b));b.style.backgroundSize="cover";bg(b,s.photos[0])});
+pick(sets[0],$("roster").firstChild);
+function route(){
+  const a=location.hash==="#about";
+  $("about").hidden=!a;$("home").hidden=a;
+  $("nav").textContent=a?"Retour":"À propos";
+  $("nav").href=a?"#home":"#about";
+}
+addEventListener("hashchange",route);route();
+$("nav").addEventListener("click",()=>{const n=$("nav");n.classList.remove("press");void n.offsetWidth;n.classList.add("press")});
+</script>
+<canvas id="fire" width="96" height="24" aria-hidden="true"></canvas>
+<script>
+(()=>{
+  const c=document.getElementById("fire"),x=c.getContext("2d"),W=96,H=24;
+  const pal=["","#5a0f05","#a81f08","#e0480c","#ff7a14","#ffb000","#ffe03d","#fff6b0"];
+  const heat=new Array(W*H).fill(0);
+  heat.fill(7,W*(H-1));
+  function step(){
+    for(let y=1;y<H;y++)for(let i=0;i<W;i++){
+      const from=y*W+i,r=Math.random();
+      const to=(y-1)*W+((i+Math.floor(r*3)-1+W)%W);
+      heat[to]=Math.max(0,heat[from]-(Math.random()<.4?1:0));
+    }
+    x.clearRect(0,0,W,H);
+    heat.forEach((v,i)=>{if(v){x.fillStyle=pal[v];x.fillRect(i%W,Math.floor(i/W),1,1)}});
+  }
+  for(let i=0;i<30;i++)step();
+  if(!matchMedia("(prefers-reduced-motion:reduce)").matches)setInterval(step,80);
+})();
+</script>
+<!-- PLEIN ÉCRAN : clic sur la grande photo -->
+<dialog id="full" aria-label="Photo en plein écran">
+<div class="img" role="img"></div>
+<p class="n"></p>
+<button class="x" type="button" aria-label="Fermer">×</button>
+<button class="prev" type="button" aria-label="Photo précédente">‹</button>
+<button class="next" type="button" aria-label="Photo suivante">›</button>
+</dialog>
+<script>
+(()=>{
+  const big=document.getElementById("big"),d=document.getElementById("full"),q=s=>d.querySelector(s),img=q(".img");
+  const shots=()=>[...document.querySelectorAll("#shots button")];
+  const current=()=>shots().findIndex(b=>b.getAttribute("aria-pressed")==="true");
+  function sync(){
+    img.style.backgroundImage=big.style.backgroundImage;
+    img.textContent=big.textContent;
+    img.setAttribute("aria-label",big.dataset.label);
+    q(".n").textContent=`${current()+1} / ${shots().length}`;
+  }
+  function move(step){const l=shots();l[(current()+step+l.length)%l.length].click();sync()}
+  function open(){sync();d.showModal()}
+  big.onclick=open;
+  big.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}};
+  q(".x").onclick=()=>d.close();
+  q(".prev").onclick=()=>move(-1);
+  q(".next").onclick=()=>move(1);
+  d.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")move(-1);if(e.key==="ArrowRight")move(1)});
+  let x=null;
+  d.addEventListener("touchstart",e=>{x=e.touches.length===1?e.touches[0].clientX:null},{passive:true});
+  d.addEventListener("touchend",e=>{if(x===null)return;const dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>50)move(dx<0?1:-1);x=null},{passive:true});
+})();
+</script>
+<script>
+(()=>{
+  const g=document.getElementById("bg");
+  addEventListener("pointermove",e=>{
+    if(e.pointerType==="touch")return;
+    g.style.setProperty("--mx",e.clientX+"px");
+    g.style.setProperty("--my",e.clientY+"px");
+    g.classList.add("lit");
+  },{passive:true});
+  document.documentElement.addEventListener("pointerleave",()=>g.classList.remove("lit"));
+})();
+</script>
+</body>
+</html>
